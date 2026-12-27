@@ -1,0 +1,61 @@
+# Dependencies, source-control metadata, and build output
+**/node_modules
+.git
+.worktrees
+release
+
+# Private environment configuration; preserve only the non-secret template
+**/.env
+**/.env.*
+**/*.env
+!**/.env.example
+
+# Store fixtures, databases (including WAL and rollback copies), and backups
+Data*
+**/Data*
+**/*.csv
+**/*.ttx
+**/*.bak
+**/*.sqlite3
+**/*.sqlite3-*
+**/*.db3
+**/backup-password.txt
+**/fixtures.local.json
+**/.igs-deploy
+**/*.sqlite
+**/*.sqlite-*
+**/*.sqlite.*
+**/*.db
+**/*.db-*
+**/*.db.*
+**/*.igsbackup
+**/*.igsbackup.partial
+**/backups
+.igs-deploy
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+
+# Generated QA evidence and machine/editor files
+test-results
+playwright-report
+qa-artifacts
+coverage
+**/*.log
+**/.DS_Store
+**/Thumbs.db
+.vscode
+.idea
+sqdiagram.png
+
+# Only the two runtime trees are deployed.
+apps/
+tests/
+docs/
+backend/server/test/
+backend/server/scripts/
+.github/
+
+# Never ship legacy source archives inside images.
+frontend/igs-source.zip

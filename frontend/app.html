@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IGS Inventory</title>
+  <meta name="theme-color" content="#3b82f6" />
+  <link rel="manifest" href="/app.webmanifest" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <script src="/js/core/pwa.js" defer></script>
+  <link rel="icon" data-brand-favicon href="/favicon.ico" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <script src="/js/core/api-config.js"></script>
+  <script src="/js/core/branding.js?v=20261019-runtime-branding"></script>
+  <script src="/js/core/theme.js?v=20260930-auth-gate"></script>
+  <script src="/js/auth/auth-check.js?v=20260930-auth-gate"></script>
+  <script src="/js/auth/session-activity.js?v=20261011-idle-timeout"></script>
+</head>
+<body>
+  <main class="section" id="main-content"><div style="padding:40px;text-align:center;color:#6b7280">Loading…</div></main>
+  <div id="toast" class="toast" role="status" aria-live="polite" style="display:none"></div>
+  <footer class="footer"><span id="app-footer" data-brand-name>IGS Inventory</span> · <a href="/licenses.html">Open source licenses</a></footer>
+
+  <!-- Core (always needed) -->
+  <script src="/js/core/api-json.js"></script>
+  <script src="/js/core/logs-db.js?v=20261013-discard-history"></script>
+  <script src="/js/core/db.js?v=20261222-inventory-import"></script>
+  <script src="/js/core/site-context.js"></script>
+  <script src="/js/core/system-db.js?v=20260930-db-scope"></script>
+  <script src="/js/core/diagnostics.js"></script>
+  <script src="/js/modules/ui.js?v=20261122-quoted-escape"></script>
+  <script src="/js/core/utils-dom.js?v=20260925-modal-guard"></script>
+  <script src="/js/modules/item-cache.js"></script>
+  <script src="/js/modules/worker-page.js"></script>
+  <script src="/js/modules/footer.js"></script>
+  <!-- Server-backed sync compatibility shim (after db.js, before page modules) -->
+
+  <!-- Vendor assets are bundled locally, with no CDN dependency. -->
+  <script src="/vendor/qrcode/qrcode.min.js"></script>
+  <script src="/vendor/jsbarcode/jsbarcode-shim.js"></script>
+  <script src="/vendor/jsbarcode/JsBarcode.all.min.js"></script>
+
+  <!-- Page modules (loaded once, activated by router) -->
+  <script src="/js/modules/dashboard.js"></script>
+  <script src="/js/modules/invoice-parser.js"></script>
+  <script src="/js/modules/inventory-view.js"></script>
+  <script src="/js/modules/inventory.js?v=20261222-inventory-import"></script>
+  <script src="/js/modules/discards.js"></script>
+  <script src="/js/modules/consumption.js"></script>
+  <script src="/js/modules/reports.js?v=20261013-discard-history"></script>
+  <script src="/js/modules/activity.js?v=20261013-activity-balances"></script>
+  <script src="/js/modules/settings-suppliers.js"></script>
+  <script src="/js/modules/settings-users.js"></script>
+  <script src="/js/modules/settings-data.js?v=20261122-quoted-escape"></script>
+  <script src="/js/modules/settings-system.js"></script>
+  <script src="/js/modules/settings-ui.js"></script>
+  <script src="/js/modules/settings-view.js"></script>
+  <script src="/js/modules/settings.js"></script>
+  <!-- Scanner infrastructure (loaders → runtime, then scanner.js once) -->
+  <script src="/js/scanner/scanner-loaders.js?v=20260925-quagga-path"></script>
+  <script src="/js/scanner/scanner-runtime.js?v=20260925-barcode-normalize"></script>
+  <script src="/js/scanner/scanner.js?v=20260925-polyfill-force"></script>
+  <!-- Scan page module (registers IGS_PAGES['scan'] — must come after scanner.js) -->
+  <script src="/js/scan.js"></script>
+  <!-- Local Excel parser loader; shared by import and print, fetched on demand only. -->
+  <script src="/js/excel-loader.js"></script>
+  <script src="/js/modules/label-print.js"></script>
+  <script src="/js/modules/print-queue.js"></script>
+  <script src="/js/modules/map-view.js"></script>
+  <script src="/js/modules/map.js"></script>
+
+  <script src="/js/modules/import.js"></script>
+  <script src="/js/modules/manual-invoice.js"></script>
+  <script src="/js/modules/invoices.js"></script>
+  <script src="/js/modules/orders.js"></script>
+  <script src="/js/modules/pos-db.js?v=20260930-db-scope"></script>
+  <script src="/js/modules/pos-import.js"></script>
+  <script src="/js/modules/reconciliation.js"></script>
+  <script src="/js/modules/seed-locations.js"></script>
+
+  <!-- Nav + Router (last — depends on page modules being defined) -->
+  <script src="/js/modules/bottom-nav.js?v=20260926-phone-scanner-nav"></script>
+  <script src="/js/modules/router.js"></script>
+
+</body>
+</html>

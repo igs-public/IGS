@@ -1,0 +1,27 @@
+FROM node:22-bookworm-slim AS dependencies
+
+WORKDIR /app
+COPY backend/server/package.json backend/server/package-lock.json ./
+COPY tools/prune-runtime.js /tmp/prune-runtime.js
+RUN npm ci --omit=dev && node /tmp/prune-runtime.js /app/node_modules
+
+FROM node:22-bookworm-slim AS base
+WORKDIR /app
+COPY --from=dependencies /app/node_modules ./node_modules
+COPY backend/server ./
+COPY frontend/licenses/ /usr/share/doc/igs/
+COPY THIRD_PARTY_NOTICES.md LICENSE /usr/share/doc/igs/
+
+ENV NODE_ENV=production
+ENV PORT=3000
+ENV IGS_DATA_DIR=/data
+ENV SQLITE_DB_PATH=/data/igs-inventory.sqlite
+
+EXPOSE 3000
+CMD ["node", "index.js"]
+
+FROM base AS preview
+COPY frontend/js/modules/invoice-parser.js /frontend/js/modules/invoice-parser.js
+CMD ["node", "v3/start.js"]
+
+FROM base AS production

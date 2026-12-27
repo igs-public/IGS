@@ -1,0 +1,10 @@
+# Local development only. Explicit v2 rollback override.
+services:
+  api:
+    environment:
+      IGS_BOOTSTRAP_TOKEN: ""
+      IGS_LOCAL_SETUP_DIR: /run/igs-setup
+    volumes:
+      - type: bind
+        source: ./.igs-deploy/setup
+        target: /run/igs-setup

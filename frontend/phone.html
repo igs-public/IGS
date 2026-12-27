@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>IGS Phone Inventory</title>
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="/phone.webmanifest" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <script src="/js/core/pwa.js" defer></script>
+  <link rel="icon" data-brand-favicon href="/favicon.ico" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/phone.css?v=20261222-compact-header" />
+  <script src="/js/core/api-config.js"></script>
+  <script src="/js/core/branding.js?v=20261019-runtime-branding"></script>
+  <script src="/js/core/theme.js?v=20260930-auth-gate"></script>
+  <script src="/js/auth/auth-check.js?v=20260930-auth-gate"></script>
+  <script src="/js/auth/session-activity.js?v=20261011-idle-timeout"></script>
+</head>
+<body class="phone-shell">
+  <header class="phone-topbar">
+    <button id="phone-back-button" class="phone-topbar-back" type="button" aria-label="Back to phone actions">‹</button>
+    <div class="phone-topbar-title">
+      <img class="phone-brand-logo" data-brand-logo src="/icons/icon-192.png" alt="IGS Inventory" />
+      <div>
+        <p class="phone-kicker" data-brand-name>IGS Inventory</p>
+        <h1>Mobile Inventory</h1>
+      </div>
+    </div>
+    <select id="phone-site-select" class="phone-site-select" aria-label="Stock site"></select>
+  </header>
+
+  <div id="phone-connection" role="status" aria-live="polite">Checking connection…</div>
+  <main class="phone-main">
+    <section class="phone-panel phone-mode-panel">
+      <button class="phone-mode-card" type="button" data-mode="search">
+        <strong>Search / Scan</strong>
+        <span>Look up an item and see stock info.</span>
+      </button>
+      <button class="phone-mode-card" type="button" data-mode="count">
+        <strong>Count</strong>
+        <span>Walk inventory and correct quantities.</span>
+      </button>
+      <button class="phone-mode-card" type="button" data-mode="discard">
+        <strong>Discard</strong>
+        <span>Remove damaged or expired stock.</span>
+      </button>
+    </section>
+    <a href="/licenses.html">Open source licenses</a>
+
+    <section class="phone-panel phone-scan-panel" hidden>
+      <div class="phone-panel-head">
+        <div>
+          <h2 id="phone-mode-title">Search / Scan</h2>
+          <p id="phone-mode-help">Barcode, SKU, QR, or item name</p>
+        </div>
+        <button id="phone-scan-toggle" class="phone-icon-button" type="button" aria-label="Start scanner">Scan</button>
+      </div>
+      <div id="phone-scanner" class="phone-scanner" hidden></div>
+      <div id="phone-scan-feedback" class="phone-scan-feedback" aria-live="polite"></div>
+      <form id="phone-search-form" class="phone-search">
+        <input id="phone-search" type="search" aria-label="Search inventory" enterkeyhint="search" autocapitalize="off" spellcheck="false" placeholder="Scan or type item..." autocomplete="off" />
+        <button type="submit">Find</button>
+      </form>
+      <div id="phone-results" class="phone-results" aria-live="polite"></div>
+    </section>
+
+    <section id="phone-item-panel" class="phone-panel phone-item-empty" hidden>
+      <p class="phone-empty">Choose a mode, then scan or search an item.</p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" style="display:none"></div>
+
+  <script src="/js/core/api-json.js"></script>
+  <script src="/js/core/logs-db.js?v=20261013-discard-history"></script>
+  <script src="/js/core/db.js?v=20261013-discard-history"></script>
+  <script src="/js/core/site-context.js"></script>
+  <script src="/js/core/system-db.js?v=20260930-db-scope"></script>
+  <script src="/js/core/diagnostics.js"></script>
+  <script src="/js/modules/ui.js?v=20261122-quoted-escape"></script>
+  <script src="/js/core/utils-dom.js?v=20260925-modal-guard"></script>
+  <script src="/js/modules/item-cache.js"></script>
+  <script src="/vendor/qrcode/qrcode.min.js"></script>
+  <script src="/vendor/jsbarcode/jsbarcode-shim.js"></script>
+  <script src="/vendor/jsbarcode/JsBarcode.all.min.js"></script>
+  <script src="/js/modules/label-print.js"></script>
+  <script src="/js/scanner/scanner-loaders.js?v=20260925-quagga-path"></script>
+  <script src="/js/scanner/scanner-runtime.js?v=20260925-barcode-normalize"></script>
+  <script src="/js/scanner/scanner.js?v=20260925-polyfill-force"></script>
+  <script src="/js/phone/phone-app.js?v=20261122-quoted-escape"></script>
+</body>
+</html>

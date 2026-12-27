@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IGS Inventory — Login</title>
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <script src="/js/core/pwa.js" defer></script>
+  <link rel="icon" data-brand-favicon href="/favicon.ico">
+  <script src="/js/core/api-config.js"></script>
+  <script src="/js/core/branding.js?v=20261019-runtime-branding"></script>
+  <script src="/js/core/theme.js"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height:100dvh;
+      padding:32px 18px;
+      background:
+        linear-gradient(180deg, rgba(37, 99, 235, 0.08), rgba(22, 163, 74, 0.05)),
+        var(--color-bg);
+    }
+    .login-shell {
+      width:100%;
+      max-width:392px;
+    }
+    .login-card {
+      width:100%;
+      background:var(--color-surface);
+      border:1px solid var(--color-border);
+      border-radius:8px;
+      padding:34px 32px 30px;
+      box-shadow:0 18px 60px rgba(17,24,39,.12);
+    }
+    .brand {
+      display:flex;
+      align-items:center;
+      gap:14px;
+      margin-bottom:28px;
+    }
+    .brand img {
+      width:54px;
+      height:54px;
+      border-radius:14px;
+      box-shadow:0 10px 30px rgba(37,99,235,.22);
+      flex-shrink:0;
+    }
+    .eyebrow {
+      margin:0 0 3px;
+      color:var(--color-primary);
+      font-size:11px;
+      font-weight:800;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+    }
+    .login-card h1 {
+      margin:0;
+      color:var(--color-text);
+      font-size:24px;
+      font-weight:800;
+      line-height:1.15;
+    }
+    .subtitle {
+      margin:7px 0 0;
+      color:var(--color-text-muted);
+      font-size:13px;
+    }
+    .field { display:flex; flex-direction:column; gap:7px; margin-bottom:16px; }
+    .field[hidden] { display:none; }
+    .field label { color:var(--color-text); font-size:13px; font-weight:700; }
+    .field input {
+      width:100%;
+      padding:11px 12px;
+      color:var(--color-text);
+      background:var(--color-surface);
+      border:1px solid var(--color-border);
+      border-radius:8px;
+      font-size:15px;
+      outline:none;
+      transition:border-color .15s, box-shadow .15s;
+    }
+    .field input:focus {
+      border-color:var(--color-primary);
+      box-shadow:0 0 0 3px rgba(37,99,235,.14);
+    }
+    .btn-primary {
+      width:100%;
+      min-height:44px;
+      padding:11px 14px;
+      background:var(--color-primary);
+      color:#fff;
+      border:none;
+      border-radius:8px;
+      font-size:15px;
+      font-weight:800;
+      cursor:pointer;
+      margin-top:4px;
+      transition:background .15s, transform .15s;
+    }
+    .btn-primary:disabled { cursor:wait; opacity:.65; }
+    .btn-primary:hover { background:var(--color-primary-hover); }
+    .btn-primary:active { transform:translateY(1px); }
+    .error {
+      display:none;
+      margin-top:14px;
+      padding:10px 12px;
+      color:#991b1b;
+      background:#fef2f2;
+      border:1px solid #fecaca;
+      border-radius:8px;
+      font-size:13px;
+      font-weight:600;
+    }
+    .login-footer {
+      margin:16px 0 0;
+      color:#8a94a6;
+      text-align:center;
+      font-size:12px;
+      font-weight:600;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-shell">
+    <div class="login-card">
+      <div class="brand">
+        <img data-brand-logo src="/icons/icon-192.png" alt="IGS Inventory">
+        <div>
+          <p class="eyebrow" data-brand-name>IGS Inventory</p>
+          <h1 id="loginTitle">Sign in</h1>
+        </div>
+      </div>
+      <form id="loginForm">
+        <div class="field" id="bootstrapTokenField" hidden>
+          <label for="bootstrapToken">Setup token</label>
+          <input id="bootstrapToken" name="bootstrapToken" type="password" autocomplete="off" aria-describedby="localSetupHint">
+          <small id="localSetupHint" hidden>Paste the token from <code>.igs-deploy/setup/token.txt</code> in your project folder. Restarting the API replaces it.</small>
+        </div>
+        <div class="field" id="displayNameField" hidden>
+          <label for="displayName">Display name</label>
+          <input id="displayName" name="displayName" type="text" autocomplete="name" maxlength="120">
+        </div>
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <div class="field" id="confirmPasswordField" hidden>
+          <label for="confirmPassword">Confirm password</label>
+          <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn-primary" id="loginSubmit" disabled>Checking…</button>
+        <p id="loginStatus" role="status" aria-live="polite" style="font-size:13px;color:var(--color-text-muted);margin-top:12px">Checking account setup…</p>
+        <p class="error" id="loginError" role="alert" tabindex="-1"></p>
+        <button type="button" id="loginRetry" class="btn btn-secondary" hidden style="width:100%;margin-top:12px">Retry connection</button>
+      </form>
+      <button type="button" class="btn btn-secondary" id="install-igs" hidden style="width:100%;margin-top:12px">Install IGS</button>
+    </div>
+    <p class="login-footer"><span id="loginVersion">IGS Inventory</span> · <a href="/licenses.html">Open source licenses</a></p>
+  </div>
+  <script src="/js/auth/login.js"></script>
+</body>
+</html>

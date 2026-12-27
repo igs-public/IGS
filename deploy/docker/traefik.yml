@@ -1,0 +1,27 @@
+http:
+  routers:
+    inventory-api:
+      rule: 'Host(`{{ env "IGS_HOST" }}`) && (Path(`/api`) || PathPrefix(`/api/`))'
+      service: inventory-api
+      tls: {}
+    inventory-web:
+      rule: 'Host(`{{ env "IGS_HOST" }}`)'
+      service: inventory-web
+      tls: {}
+  services:
+    inventory-api:
+      loadBalancer:
+        servers:
+          - url: http://api:3000
+    inventory-web:
+      loadBalancer:
+        servers:
+          - url: http://web:80
+
+tls:
+  certificates:
+    - certFile: /certs/fullchain.pem
+      keyFile: /certs/privkey.pem
+  options:
+    default:
+      sniStrict: true

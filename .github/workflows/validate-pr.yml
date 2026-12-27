@@ -1,0 +1,72 @@
+name: Validate inventory
+on:
+  push:
+    branches: [electron]
+  pull_request:
+    branches: [server, electron]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validation:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [compatibility, inventory]
+    name: ${{ matrix.suite }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          # Promotion reviews pin the actual candidate instead of a synthetic merge.
+          ref: ${{ github.event.pull_request.base.ref == 'public' && github.event.pull_request.head.sha || github.sha }}
+      - name: Scan checkout and Git history before building
+        run: python tools/privacy_guard.py ci
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "22.23.4"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/server/package-lock.json
+            apps/electron/package-lock.json
+      - name: Verify open source dependency policy and notices
+        run: npm run licenses:check
+      - if: matrix.suite == 'inventory'
+        run: npm run audit:all
+      - run: npm --prefix backend/server ci
+      - name: Shared backend and compatibility tests
+        if: matrix.suite == 'compatibility'
+        run: |
+          npm ci
+          npm run test:compat
+      - name: Web, SQLite v3, Docker, browser, concurrency and recovery
+        if: matrix.suite == 'inventory'
+        run: |
+          npm ci
+          ./node_modules/.bin/playwright-core install --with-deps chromium webkit
+          npm run check:release
+      - name: Desktop mode tests
+        if: matrix.suite == 'inventory' && hashFiles('apps/electron/package.json') != ''
+        run: |
+          npm --prefix apps/electron ci
+          npm --prefix apps/electron test
+      - name: Scan test summaries before upload
+        run: python tools/privacy_guard.py reports
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: success() && matrix.suite == 'inventory'
+        with:
+          name: v3-results-${{ github.run_attempt }}
+          path: test-results/igs-test-*/report.md
+          if-no-files-found: warn
+          retention-days: 14

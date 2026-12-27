@@ -1,0 +1,28 @@
+.stock-page .bar {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.stock-page .bar h2,.stock-page .bar h3 {margin:0 auto 0 0}
+.stock-page article {background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius);padding:16px;margin:12px 0}
+.stock-page p,.stock-page h3,.stock-page .table-wrapper {margin-bottom:10px}
+.stock-page .grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:10px}
+.stock-page .grid article {margin:0}
+.stock-page td .btn {margin:2px}
+.stock-page td input[type=number] {width:7em}
+.stock-page input[type=checkbox] {vertical-align:middle;width:17px;height:17px}
+.stock-page #upload {display:grid;gap:12px;max-width:600px}
+.stock-page .bar label {min-width:150px}
+.stock-page .bar .btn {align-self:flex-end}
+.stock-page .form-group {margin-bottom:10px}
+.stock-page .bar .form-group {margin-bottom:0}
+.stock-page [role=alert] {color:var(--color-danger)}
+dialog.stock-page {margin:auto;border:0;max-height:90dvh;width:min(540px,94vw);color:var(--color-text)}
+dialog.stock-page::backdrop {background:rgba(0,0,0,.45)}
+.stock-page [hidden] {display:none!important}
+.stock-page .inv-pagination {display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media(max-width:600px){
+  .stock-page .form-group input,.stock-page .form-group select {font-size:16px}
+  .stock-page .btn {min-height:42px}
+}
+@media print {#pq-print-area button {display:none!important}}
+.map-scroll {overflow:auto;margin:12px 0}
+.floor-grid {display:grid;grid-template-columns:repeat(8,minmax(105px,1fr));grid-template-rows:repeat(8,64px);gap:2px;min-width:854px;background:var(--color-surface);border:1px solid var(--color-border);background-image:linear-gradient(to right,var(--color-border) 1px,transparent 1px),linear-gradient(to bottom,var(--color-border) 1px,transparent 1px);background-size:12.5% 66px}
+.floor-grid button {white-space:normal;overflow:auto;overflow-wrap:anywhere}
+.stock-page td small {display:block;color:var(--color-text-muted)}

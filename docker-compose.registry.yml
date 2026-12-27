@@ -1,0 +1,8 @@
+# Overlay the default file to pull a matched API and web release instead of building.
+services:
+  api:
+    build: !reset null
+    image: ${IGS_REGISTRY:?Set IGS_REGISTRY to ghcr.io/owner}/igs-api:${IGS_VERSION:?Set IGS_VERSION}
+  web:
+    build: !reset null
+    image: ${IGS_REGISTRY:?Set IGS_REGISTRY to ghcr.io/owner}/igs-web:${IGS_VERSION:?Set IGS_VERSION}

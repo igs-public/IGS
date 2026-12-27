@@ -1,0 +1,10 @@
+# Optional source download for the exact build being served.
+services:
+  web:
+    volumes:
+      - type: bind
+        source: ./release/igs-source.zip
+        target: /usr/share/nginx/html/igs-source.zip
+        read_only: true
+        bind:
+          create_host_path: false

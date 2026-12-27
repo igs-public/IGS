@@ -1,0 +1,37 @@
+# Merge with docker-compose.v2.yml for a single private HTTPS stack.
+services:
+  api:
+    environment:
+      TRUST_PROXY: "true"
+      SESSION_COOKIE_SECURE: "true"
+      IGS_BOOTSTRAP_TOKEN: ${IGS_BOOTSTRAP_TOKEN:?Set a private first-run setup token.}
+
+  web:
+    ports: !reset []
+
+  traefik:
+    image: traefik:v3.8.3
+    command:
+      - --entrypoints.https.address=:443
+      - --providers.file.filename=/etc/traefik/igs.yml
+      - --global.checknewversion=false
+      - --global.sendanonymoususage=false
+    environment:
+      IGS_HOST: ${IGS_HOST:-igs.home.arpa}
+    depends_on:
+      web:
+        condition: service_started
+    ports:
+      - "${IGS_LAN_IP:?Set the server LAN address.}:${IGS_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./deploy/docker/traefik.yml:/etc/traefik/igs.yml:ro
+      - type: bind
+        source: ${IGS_TLS_DIR:-./.igs-deploy/tls}
+        target: /certs
+        read_only: true
+        bind:
+          create_host_path: false
+    read_only: true
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true

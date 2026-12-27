@@ -1,0 +1,13 @@
+services:
+  api:
+    extends:
+      file: docker-compose.v2.yml
+      service: api
+    environment:
+      IGS_CORS_ORIGINS: ${IGS_CORS_ORIGINS:-}
+    ports:
+      - "127.0.0.1:${IGS_API_PORT:-3000}:3000"
+
+volumes:
+  igs-api-data:
+  igs-auto-backups:

@@ -1,0 +1,59 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# Node (if any tools added later)
+node_modules/
+npm-debug.log
+
+# Build artifacts
+release/
+
+# Private local data and generated QA output (at any depth)
+Data*/
+*.csv
+*.ttx
+*.bak
+*.sqlite3
+*.sqlite3-*
+*.db3
+backup-password.txt
+fixtures.local.json
+**/.worktrees/
+/sqdiagram.png
+test-results/
+playwright-report/
+qa-artifacts/
+coverage/
+*.sqlite
+*.sqlite-*
+*.sqlite.*
+*.db
+*.db-*
+*.db.*
+*.igsbackup
+*.igsbackup.partial
+*.log
+
+# Environment / secrets; only non-secret example templates are retained
+.env
+.env.*
+*.env
+!.env.example
+.igs-deploy/
+backups/
+*.key
+*.pem
+*.p12
+*.pfx
+scan-server/.env
+
+# Generated source download
+/frontend/igs-source.zip
+
+# Desktop build output can remain on disk after switching branches.
+/apps/electron/runtime/

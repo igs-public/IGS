@@ -1,0 +1,227 @@
+name: Validate, synchronize and package IGS
+on:
+  push:
+    branches: [server]
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  validate:
+    uses: ./.github/workflows/validate-pr.yml
+  sync:
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency: igs-desktop-sync
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      electron: ${{ steps.pair.outputs.electron }}
+      version: ${{ steps.pair.outputs.version }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '22.23.4'
+      - name: Recover pinned revisions on a full rerun
+        if: github.run_attempt != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --name revision-pair --dir "$RUNNER_TEMP"
+          test -s "$RUNNER_TEMP/revisions.json"
+      - name: Verify the tag and synchronize the validated server commit
+        id: pair
+        run: |
+          git config user.name 'IGS Inventory'
+          git config user.email maintainer@igs.invalid
+          node tools/revision-pair.js
+      - name: Advance electron by fast-forward only
+        if: github.run_attempt == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: git -c credential.helper='!gh auth git-credential' push origin refs/heads/electron:refs/heads/electron
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: github.run_attempt == '1'
+        with:
+          name: revision-pair
+          path: ${{ runner.temp }}/revisions.json
+          if-no-files-found: error
+          retention-days: 14
+  images:
+    needs: sync
+    if: vars.IGS_PACKAGE_RELEASES == 'true' && startsWith(github.ref, 'refs/tags/v')
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      IGS_VERSION: test-${{ matrix.arch }}
+      IGS_PLATFORM: linux/${{ matrix.arch }}
+    steps:
+      - name: Resolve repository registry
+        run: echo "IGS_REGISTRY=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Scan checkout and Git history before building
+        run: python tools/privacy_guard.py ci
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22.23.4'
+          cache: npm
+      - run: npm run licenses:check
+      - run: npm run audit:all
+      - if: matrix.arch == 'amd64'
+        shell: bash
+        run: |
+          python tools/source.py
+          mv release/igs-source.zip release/server-source.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: matrix.arch == 'amd64'
+        with:
+          overwrite: true
+          name: server-source
+          path: release/server-source.zip
+          if-no-files-found: error
+          compression-level: 0
+      - run: npm ci
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        if: matrix.arch == 'arm64'
+        with:
+          platforms: arm64
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build release images locally
+        run: |
+          docker buildx build --platform "$IGS_PLATFORM" --load --target preview -f deploy/docker/Dockerfile.api -t "$IGS_REGISTRY/igs-api:$IGS_VERSION" .
+          docker buildx build --platform "$IGS_PLATFORM" --load -f deploy/docker/Dockerfile.web-v3 -t "$IGS_REGISTRY/igs-web:$IGS_VERSION" .
+      - name: Exercise the exact images with independent sessions and backup restore
+        env:
+          IGS_TEST_PREBUILT: '1'
+          DOCKER_DEFAULT_PLATFORM: linux/${{ matrix.arch }}
+        run: npm run test:api
+      - name: Scan test summaries before upload
+        run: python tools/privacy_guard.py reports
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: success()
+        with:
+          overwrite: true
+          name: server-${{ matrix.arch }}-results
+          path: test-results/igs-test-*/report.md
+          retention-days: 14
+      - name: Export verified images
+        run: docker save "$IGS_REGISTRY/igs-api:$IGS_VERSION" "$IGS_REGISTRY/igs-web:$IGS_VERSION" | gzip > images-${{ matrix.arch }}.tar.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          overwrite: true
+          name: images-${{ matrix.arch }}
+          path: images-*.tar.gz
+          retention-days: 14
+          if-no-files-found: error
+  desktop:
+    needs: sync
+    if: vars.IGS_PACKAGE_RELEASES == 'true' && startsWith(github.ref, 'refs/tags/v')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            platform: win32
+            cpu: x64
+            executable: win-unpacked/IGS Inventory.exe
+            extension: exe
+          - runner: macos-15-intel
+            platform: darwin
+            cpu: x64
+            executable: mac/IGS Inventory.app/Contents/MacOS/IGS Inventory
+            extension: dmg
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ needs.sync.outputs.electron }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Scan checkout and Git history before building
+        run: python tools/privacy_guard.py ci
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22.23.4'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/electron/package-lock.json
+            backend/server/package-lock.json
+      - run: npm run licenses:check
+      - run: npm run audit:all
+      - if: matrix.platform == 'win32'
+        shell: bash
+        run: |
+          python tools/source.py
+          mv release/igs-source.zip release/electron-source.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: matrix.platform == 'win32'
+        with:
+          overwrite: true
+          name: installer-source
+          path: release/electron-source.zip
+          if-no-files-found: error
+          compression-level: 0
+      - run: npm ci
+      - run: npm --prefix apps/electron ci
+      - run: npm --prefix apps/electron test
+      - run: npm --prefix apps/electron run build:target -- ${{ matrix.platform }} ${{ matrix.cpu }}
+      - name: Open packaged application, test both modes and restore local settings
+        run: node apps/electron/test/remote.js "release/electron/${{ matrix.executable }}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          overwrite: true
+          name: installer-${{ matrix.platform }}-${{ matrix.cpu }}
+          path: release/electron/IGS-Inventory-*-${{ matrix.cpu }}.${{ matrix.extension }}
+          if-no-files-found: error
+          retention-days: 14
+  publish:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && vars.IGS_PACKAGE_RELEASES == 'true'
+    needs: [validate, sync, images, desktop]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    concurrency: release-${{ github.ref }}
+    permissions:
+      contents: write
+      packages: write
+    env:
+      VERSION: ${{ needs.sync.outputs.version }}
+      ELECTRON_SHA: ${{ needs.sync.outputs.electron }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: '{images-*,installer-*,server-source,revision-pair}'
+          path: dist
+          merge-multiple: true
+      - name: Check the complete release set and create checksums
+        working-directory: dist
+        run: bash ../tools/release-files.sh
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - if: github.event.repository.private == false
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Publish the tested images and matching release
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIVATE_BUILD: ${{ github.event.repository.private }}
+        run: bash ../tools/publish-release.sh

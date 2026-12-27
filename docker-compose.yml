@@ -1,0 +1,45 @@
+name: igs-v3
+services:
+  api:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile.api
+      target: preview
+    environment:
+      IGS_V3: "1"
+      SESSION_SECRET: ${SESSION_SECRET:?Missing session secret}
+      IGS_BACKUP_PASSWORD: ${IGS_BACKUP_PASSWORD:?Missing backup password}
+      IGS_AUTO_BACKUP_DIR: /backups
+      IGS_LOCAL_SETUP_DIR: /run/igs-v3
+      IGS_CSRF_PROTECTION: "true"
+    volumes:
+      - v3-data:/data
+      - v3-backups:/backups
+      - ${IGS_V3_SETUP_DIR:-./.igs-deploy/v3-setup}:/run/igs-v3
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/ready').then(r=>process.exit(r.ok?0:1))"]
+      interval: 10s
+      start_period: 10s
+      timeout: 4s
+      retries: 4
+    restart: unless-stopped
+  web:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile.web-v3
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${IGS_V3_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD","wget","-q","-O","/dev/null","http://127.0.0.1/api/ready"]
+      interval: 10s
+      retries: 5
+    restart: unless-stopped
+volumes:
+  v3-data:
+  v3-backups:

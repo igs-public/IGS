@@ -1,0 +1,44 @@
+{
+  "name": "igs-inventory",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "IGS web and API verification",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "postinstall": "node tools/install-privacy.js",
+    "privacy:install": "node tools/install-privacy.js",
+    "privacy:check": "python3 tools/privacy_guard.py",
+    "privacy:test": "python3 tools/privacy_test.py",
+    "audit:all": "node tools/audit.js",
+    "version:check": "node tools/version.js",
+    "version:set": "node tools/version.js",
+    "sync:desktop": "node tools/sync-desktop.js",
+    "licenses:check": "node tools/version.js && node tools/check-licenses.js",
+    "licenses:source": "python3 tools/source.py",
+    "test": "npm run test:web && npm run test:v3",
+    "check": "npm run licenses:check && npm run test:compat && npm test",
+    "test:compat": "npm --prefix backend/server test",
+    "test:web": "node --test tests/web/unit/*.test.js",
+    "test:v3": "node --test tests/v3/*.test.js",
+    "test:accuracy": "node --test tests/v3/accuracy.test.js",
+    "test:recovery": "node --test tests/v3/recovery.test.js",
+    "test:imports": "node tests/v3/import-scale.js",
+    "test:scale": "node tests/v3/history.js",
+    "test:stress": "node tests/v3/run.js stress",
+    "test:overnight": "node tests/v3/run.js overnight",
+    "test:soak:smoke": "node tests/v3/run.js smoke",
+    "test:soak": "node tests/v3/run.js soak",
+    "test:api": "node tests/v3/run.js api",
+    "test:browser": "node tests/v3/run.js browser",
+    "test:reliability": "npm run test:recovery && npm run test:api",
+    "test:full": "node tests/v3/run.js full",
+    "check:release": "npm run test:full",
+    "benchmark:v3": "node tests/v3/benchmark.js",
+    "test:fixtures": "node tests/v3/run.js fixtures"
+  },
+  "devDependencies": {
+    "playwright-core": "1.64.0"
+  }
+}
