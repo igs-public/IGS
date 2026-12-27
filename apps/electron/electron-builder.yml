@@ -1,0 +1,34 @@
+appId: com.igs.inventory.client
+productName: IGS Inventory
+directories:
+  output: ../../release/electron
+artifactName: IGS-Inventory-${version}-${os}-${arch}.${ext}
+files:
+  - src/**/*.js
+  - src/**/*.html
+  - src/**/*.css
+  - package.json
+mac:
+  category: public.app-category.business
+  icon: build/icon.png
+  identity: "-"
+  extendInfo:
+    NSCameraUsageDescription: Scan inventory barcodes.
+win:
+  icon: build/icon.ico
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+extraResources:
+  - from: runtime
+    to: runtime
+    filter:
+      - "**/*"
+      - "!**/.coveralls.yml"
+      - "!**/.npmrc"
+      - "!**/.env*"
+      - "!**/*.{pem,key,p12,pfx,sqlite,db,igsbackup,ttx,csv}"
+
+toolsets:
+  nsis: "1.2.1"

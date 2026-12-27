@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'none'">
+<title>IGS Inventory · Setup</title>
+<style>
+body{margin:0;background:#f3f6f9;color:#162c44;font:16px system-ui;display:grid;min-height:100vh;place-items:center}
+main{width:min(800px,92vw)}small{color:#087365;font-weight:700;letter-spacing:.12em}h1{font-size:32px;margin:10px 0 24px}
+fieldset{margin:0;padding:0;border:none;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+section{display:flex;flex-direction:column;background:white;border:1px solid #d6e1e8;border-radius:16px;padding:24px}
+h2{font-size:21px;margin:0}p{color:#526478;line-height:1.5;flex:1}input,button{font:inherit;border-radius:8px;padding:12px;border:1px solid #b7c5d3;min-width:0}
+button{background:#096958;color:white;border:none;cursor:pointer;margin-top:14px;font-weight:600}button:disabled{opacity:.6}
+label{font-size:14px;margin-bottom:6px}#error{color:#903519;min-height:24px}
+</style></head><body><main><small>IGS INVENTORY</small><h1>Where is your inventory?</h1>
+<form id="modes"><fieldset id="buttons">
+<section><h2>This computer</h2><p>Create or reopen a local inventory. Work offline with automatic backups on this computer. Local records stay separate from any server.</p>
+<button value="local">Open local inventory</button></section>
+<section><h2>Shared server</h2><p>Use the same inventory as your phone and other computers.</p>
+<label for="url">Server address</label><input id="url" value="http://127.0.0.1:8080" spellcheck="false">
+<button value="remote">Connect to server</button></section></fieldset></form>
+<p id="error" role="status"></p></main></body></html>

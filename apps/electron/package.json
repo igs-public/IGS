@@ -1,0 +1,25 @@
+{
+  "name": "igs-inventory-client",
+  "version": "0.44.1",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "IGS Inventory desktop",
+  "author": "IGS Inventory",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node build.js dev",
+    "test": "node --test test/*.test.js",
+    "mac": "node build.js darwin arm64 && node build.js darwin x64",
+    "win": "node build.js win32 x64",
+    "build:target": "node build.js"
+  },
+  "devDependencies": {
+    "electron": "44.13.3",
+    "electron-builder": "26.18.0"
+  },
+  "overrides": {
+    "tar": "8.2.1",
+    "minimatch@>=7": "11.0.23",
+    "semver@>=7": "7.8.6"
+  }
+}
