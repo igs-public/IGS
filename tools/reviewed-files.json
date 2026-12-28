@@ -1,7 +1,7 @@
 {
   "LICENSE": "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee",
   "THIRD_PARTY_NOTICES.md": "c94b7cf84c399e3bdb5b21f7f3e2fc3f15f453f740776e958cdb8c02864fad49",
-  "backend/server/package-lock.json": "288181aaf27f108de5d51fa1baa41e3cbf4d0b7f94a83b8f9f0b394cef468bde",
+  "backend/server/package-lock.json": "603319c5648611f1d456b0efc51ad397c0452a139be61263b84762ac90b9693c",
   "frontend/licenses/AGPL-3.0.txt": "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee",
   "frontend/licenses/LGPL-2.1.txt": "20c17d8b8c48a600800dfd14f95d5cb9ff47066a9641ddeab48dc54aec96e331",
   "frontend/licenses/LGPL-3.0.txt": "996af0513df21f7496288951c41428a03c174e9e4a9d63665c57d670f845ccb1",
